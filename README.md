@@ -38,3 +38,5 @@ Parkinson's disease, blood transcriptomics, RNA-seq, biomarker proxy, AMP-PD, re
 ## Documentation
 
 - [Introduction for new readers](docs/INTRODUCTION.md)
+- [Extended introduction (no background assumed)](docs/EXTENDED_INTRODUCTION.md)
+- [Methods, decisions, and hygiene rules](docs/METHODS.md)
