@@ -2,6 +2,19 @@
 
 **Series note:** This is **Paper 3 of 3** in the PD multimodal subtyping series. **It builds on Paper 1** (`pd-multimodal-subtype-discovery`) *and* **Paper 2** (`pd-progression-prediction-stratification`): it asks whether a cheap blood transcriptomic signature can recover the Paper 1 multimodal subtypes and reproduce Paper 2's progression stratification without imaging or CSF.
 
+## Concept figure
+
+The pipeline in one picture — blood RNA-seq is cleaned and batch-corrected, a classifier predicts Paper 1's subtype labels from blood alone, and the proxy is accepted only if it agrees with the gold standard across cohorts and reproduces Paper 2's progression stratification, with pathway analysis explaining the biology (standalone version: [figures/concept_figure.md](figures/concept_figure.md)):
+
+```mermaid
+flowchart LR
+    A["Blood RNA-seq<br/>(gene expression)"] --> Q["QC + normalization<br/>+ batch correction"]
+    Q --> C["Classifier: predict<br/>Paper 1 subtype from blood"]
+    C --> V{"Cross-cohort agreement<br/>with gold standard"}
+    C --> P["Pathway enrichment:<br/>what biology?"]
+    V --> R["Cheap blood proxy<br/>for trials & screening"]
+```
+
 ## Background
 
 Parkinson's disease (PD) is a heterogeneous disorder in which patients with identical initial presentations can follow very different disease courses, driven by distinct patterns of nigrostriatal degeneration and alpha-synuclein pathology [1]. Papers 1 and 2 of this series established that multimodal data — clinical scales (MDS-UPDRS [2], MoCA), MRI, DaTscan dopamine transporter imaging, CSF analytes, and genomics — integrated across the AMP-PD cohorts (PPMI [3,4], PDBP, BioFIND, LCC) on the AMP-PD platform [5] can define reproducible disease subtypes, and that those subtypes stratify progression and support trial-enrichment strategies. But there is a deployment problem: MRI, DaTscan, and lumbar-puncture CSF collection are expensive, invasive, or scarce. A subtype framework that can only be applied in specialized research centers will never reach routine care, population screening, or pragmatic trial enrollment.
