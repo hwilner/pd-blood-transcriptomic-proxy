@@ -57,7 +57,7 @@ RNA-seq has the same "different microphones" problem as the scanners in the sist
 | 5 | Y | B | 210 |
 | 6 | Y | B | 205 |
 
-Batch Y reads about 60 higher on everything (batch means: X ≈ 132, Y ≈ 198). If you trained a classifier naively, it could "learn the subtype" by learning the batch — samples 2, 5, 6 (subtype B) happen to have higher counts mostly because two of them went through batch Y. The fix is the same arithmetic as scanner harmonization: subtract each batch's shift (here, re-center both batches on the common mean ≈ 165) so samples 1–6 become 108, 138, 113, 147, 177, 172 — and *within* each batch the A-vs-B difference (~30 points) is preserved. The subtype signal survives; the microphone's accent is gone. That is all "batch correction" / "normalization" means at heart; the production version (ComBat-style) adds shrinkage so small batches borrow strength from large ones.
+Batch Y reads about 67 higher on everything (batch means: X ≈ 132, Y ≈ 198). If you trained a classifier naively, it could "learn the subtype" by learning the batch — samples 2, 5, 6 (subtype B) happen to have higher counts mostly because two of them went through batch Y. The fix is the same arithmetic as scanner harmonization: subtract each batch's shift (here, re-center both batches on the common mean ≈ 165) so samples 1–6 become 153, 183, 158, 147, 177, 172 — and *within* each batch the A-vs-B difference (~30 points) is preserved. The subtype signal survives; the microphone's accent is gone. That is all "batch correction" / "normalization" means at heart; the production version (ComBat-style) adds shrinkage so small batches borrow strength from large ones.
 
 ## The classifier, and the metrics that judge it — computed by hand
 
@@ -72,7 +72,7 @@ Now train a model to predict Paper 1's subtype label from the (corrected) expres
 | k | B | B | 0.7 |
 | l | B | A | 0.55 |
 
-**Accuracy** = 4/6. But accuracy alone hides luck: if 5 of 6 patients were subtype A, always guessing "A" scores 5/6 while knowing nothing. **Cohen's kappa** fixes exactly that. Compute it: observed agreement = 4/6 ≈ 0.67. Agreement expected by chance = (gold has three A's and three B's; proxy said three A's and three B's) → (3/6)·(3/6) + (3/6)·(3/6) = 0.5. So κ = (0.67 − 0.5)/(1 − 0.5) ≈ **0.33** — "a third of the way from luck to perfection." Kappa against the gold-standard labels is our pre-registered primary metric because it directly asks: *does the proxy put patients in the same boxes, beyond chance?*
+**Accuracy** = 4/6. But accuracy alone hides luck: if 5 of 6 patients were subtype A, always guessing "A" scores 5/6 while knowing nothing. **Cohen's kappa** fixes exactly that. Compute it: observed agreement = 4/6 ≈ 0.67. Agreement expected by chance = (gold has three A's and three B's; proxy said three A's and three B's) → (3/6)·(3/6) + (3/6)·(3/6) = 0.5. So $`\kappa = (0.67 - 0.5)/(1 - 0.5) \approx 0.33`$ — "a third of the way from luck to perfection." Kappa against the gold-standard labels is our pre-registered primary metric because it directly asks: *does the proxy put patients in the same boxes, beyond chance?*
 
 **AUROC** (on the confidence scores, per subtype) asks a ranking question instead: pair every true member with every non-member; in what fraction of pairs does the true member get the higher confidence? — the same pairwise counting used in the MDD sister paper. And **calibration** asks whether "0.9 confidence" actually means "right about 90% of the time," which matters if the proxy will ever triage real patients.
 
