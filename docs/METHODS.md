@@ -4,7 +4,7 @@
 
 ## Done
 
-- Repository scaffolding: `src/` (proxy-classifier and deconvolution-adjustment utilities), `tests/` (synthetic tests runnable via `python -m pytest -q`), `docs/INTRODUCTION.md`, this methods document.
+- Repository scaffolding: `docs/INTRODUCTION.md`, `docs/EXTENDED_INTRODUCTION.md`, this methods document, `docs/RESULTS.md` (pre-registered results skeleton), and the `docs/figures/` concept schematic. `src/` (RNA-seq pipeline, proxy-classifier, and deconvolution-adjustment utilities) and `tests/` (synthetic tests runnable via `python -m pytest -q`) are **planned** deliverables that arrive with the first code tasks (#6, #16); they are not yet committed.
 - Open issue backlog defining the intended work packages (see [Intended](#intended)).
 - **Inherited from Papers 1+2:** Paper 1's harmonization pipeline, SuStaIn-style EM subtyping with consensus clustering, nearest-centroid cross-cohort assignment models (validated by ARI/signature correlation), and Terra staging scripts; Paper 1's semi-synthetic end-to-end validation (2 subtypes recovered, transfer ARI 0.95/1.0); Paper 2's trajectory/survival framework, which defines the downstream validation target for the proxy.
 - **Not done:** no real RNA-seq analysis. Real AMP-PD Tier 2 data (including blood RNA-seq) are **blocked on the DUA**; all decisions below are pre-registered before data arrival.
