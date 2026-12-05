@@ -6,9 +6,9 @@
 
 The pipeline in one picture — blood RNA-seq is cleaned and batch-corrected, a classifier predicts Paper 1's subtype labels from blood alone, and the proxy is accepted only if it agrees with the gold standard across cohorts and reproduces Paper 2's progression stratification, with pathway analysis explaining the biology (standalone version: [figures/concept_figure.md](figures/concept_figure.md)):
 
-![Concept figure: a blood RNA signature predicts the gold-standard subtype label, accepted only if it agrees with the imaging-based standard](figures/01-concept-schematic.png)
+![Concept figure: blood RNA-seq is quality-controlled, normalized and batch-corrected; a classifier trained on Paper 1 subtype labels predicts subtype membership from blood; the proxy is accepted only if it agrees with the gold standard on a held-out cohort, and pathway enrichment explains the biology](figures/01-concept-schematic.svg)
 
-*Figure 1: A blood RNA signature predicts the gold-standard subtype label, accepted only if it agrees with the imaging-based standard. (Editable Mermaid source: [figures/concept_figure.md](figures/concept_figure.md).)*
+*Concept figure: a blood RNA signature predicts the gold-standard multimodal subtype label, accepted only if it agrees with that gold standard on a held-out cohort. (Editable Mermaid source: [figures/concept_figure.md](figures/concept_figure.md).)*
 
 ## Background
 

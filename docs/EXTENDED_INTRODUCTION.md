@@ -8,11 +8,19 @@
 
 ```mermaid
 flowchart LR
-    A["Blood RNA-seq<br/>(gene expression)"] --> Q["QC + normalization<br/>+ batch correction"]
-    Q --> C["Classifier: predict<br/>Paper 1 subtype from blood"]
-    C --> V{"Cross-cohort agreement<br/>with gold standard"}
-    C --> P["Pathway enrichment:<br/>what biology?"]
-    V --> R["Cheap blood proxy<br/>for trials & screening"]
+    A["AMP-PD blood RNA-seq"]
+    Q["QC + normalization"]
+    B["Batch correction<br/>inside training folds"]
+    C["Subtype classifier<br/>trained on Paper 1 labels"]
+    V{"Cohort-held-out<br/>validation<br/>κ ≥ 0.6"}
+    G["Progression-proxy<br/>validation via Paper 2"]
+    P["Pathway enrichment<br/>immune, lysosomal"]
+    A --> Q
+    Q --> B
+    B --> C
+    C --> V
+    V --> G
+    C --> P
 ```
 
 ## The deployment problem

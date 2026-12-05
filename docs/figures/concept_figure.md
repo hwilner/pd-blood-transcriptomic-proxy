@@ -4,11 +4,39 @@
 
 ```mermaid
 flowchart LR
-    A["Blood RNA-seq<br/>(gene expression)"] --> Q["QC + normalization<br/>+ batch correction"]
-    Q --> C["Classifier: predict<br/>Paper 1 subtype from blood"]
-    C --> V{"Cross-cohort agreement<br/>with gold standard"}
-    C --> P["Pathway enrichment:<br/>what biology?"]
-    V --> R["Cheap blood proxy<br/>for trials & screening"]
+    A["AMP-PD blood RNA-seq"]
+    Q["QC + normalization"]
+    B["Batch correction<br/>inside training folds"]
+    C["Subtype classifier<br/>trained on Paper 1 labels"]
+    V{"Cohort-held-out<br/>validation<br/>κ ≥ 0.6"}
+    G["Progression-proxy<br/>validation via Paper 2"]
+    P["Pathway enrichment<br/>immune, lysosomal"]
+    A --> Q
+    Q --> B
+    B --> C
+    C --> V
+    V --> G
+    C --> P
 ```
 
-*A rendered PNG concept figure was generated for this repository; because binary assets cannot be committed through the tooling used for this update, this file carries the faithful Mermaid source of the same diagram.*
+**Rendered figure:** ![Concept pipeline](01-concept-schematic.svg)
+
+## Where the figure comes from
+
+The rendered figure and the Mermaid source above are both generated from a single table of nodes and edges in `tools/render_concept_figure.py`, so the picture and its editable source cannot drift apart. The renderer uses only the Python standard library and produces the same bytes on every run.
+
+Regenerate the figure after editing the pipeline:
+
+```bash
+python tools/render_concept_figure.py
+```
+
+Verify that the tracked figure and both Mermaid copies still match that table:
+
+```bash
+python tools/render_concept_figure.py --check
+```
+
+The check exits non-zero when the tracked figure differs from a fresh rendering, or when the Mermaid source in this file or in `docs/EXTENDED_INTRODUCTION.md` differs from the canonical pipeline. Continuous integration runs it on every push, which is how the repository keeps the pre-registered rule in `docs/METHODS.md` — "Every reported figure must be regenerable end-to-end from committed code" — enforceable rather than aspirational.
+
+The pipeline stages are the ones the pre-registered Figure 1 caption in `docs/RESULTS.md` names, and `tools/check_docs_consistency.py` verifies that every stage it names appears in the rendered figure.
