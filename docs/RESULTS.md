@@ -86,4 +86,42 @@
 | Date | Branch @ commit | Scope | Tests | Result |
 |---|---|---|---|---|
 | 2026-11-09 | main @ 7b530be (pre-commit) | Docs-only commit: added this pre-registered results skeleton; restructured README to the four paper sections; corrected stale `src/`/`tests/` claims in README and METHODS.md | None to run — no code or test suite committed | **Deferred (needs code — first code arrives with #6/#16, both gated on #4)** |
+| 2026-12-05 | main @ 92a98d2 | Sweep: the concept figure is now rendered from committed code, the README's table number and its unsourced cohort size are corrected, and the repository gains its first automated checks | `python tools/check_docs_consistency.py` (11 checks), `python tools/render_concept_figure.py --check`, `python tools/check_guards.py` (16 mutations) | **Pass — see the software verification record below** |
+| 2026-12-05 | main @ 92a98d2 | The same tree, executed in a fresh clone of `origin` at 92a98d2 and in GitHub Actions run 47491206569 on Python 3.10, 3.11 and 3.12 | 11 checks, the figure check, 16 mutations, and the live issue map | **Pass — 5 jobs green** |
 | — | — | Real-data compute (QC, training, validation, pathways) | — | **Deferred (needs environment/data — AMP-PD Tier 2 DUA + Paper 1 subtype release, issue #4)** |
+
+## Software verification record — 2026-12-05
+
+This section records what was **executed** against the committed tree on 2026-12-05. It is a record about this repository's own software and documentation, not about Parkinson's disease, and it **establishes no scientific result**. Tables 1–7 and the figure register above are unchanged and remain empty, and the validation-log row dated 2026-11-09 is left exactly as it was.
+
+| Run | Environment | Command | Outcome |
+|---|---|---|---|
+| 1 | CPython 3.11.2, Linux | `python tools/check_docs_consistency.py` | 11 checks pass: links, numbering, references, figure, pre-registered-stages, code-claim, batch-example, kappa-example, ora-example, sample-counts, issue-map |
+| 2 | CPython 3.11.2, Linux | `python tools/render_concept_figure.py --check` | PASS — the tracked figure is byte-identical to a fresh rendering |
+| 3 | CPython 3.11.2, Linux | `python tools/check_guards.py` | PASS — 16 of 16 mutations applied, and every one caught by the check it targets |
+| 4 | Fresh clone of `main` at `92a98d2` from `origin`, CPython 3.11.2, Linux | `python tools/check_docs_consistency.py` (all eleven checks, including the live issue-map check) | 11 checks pass; the clone showed no working-tree modification after the run |
+| 5 | Fresh clone of `main` at `92a98d2` from `origin`, CPython 3.11.2, Linux | `python tools/render_concept_figure.py --check` | PASS |
+| 6 | Fresh clone of `main` at `92a98d2` from `origin`, CPython 3.11.2, Linux | `python tools/check_guards.py` | PASS — 16 of 16 mutations applied and caught |
+| 7 | GitHub Actions run 47491206569 on `main` at `92a98d2`, Ubuntu, CPython 3.10 / 3.11 / 3.12 | `python tools/check_docs_consistency.py --skip issue-map`, `python tools/render_concept_figure.py --check`, `python tools/check_guards.py`, `python tools/check_docs_consistency.py --only issue-map` | 5 jobs green: the ten offline checks and the figure check pass on 3.10, 3.11 and 3.12; the mutation harness reports 16 of 16 mutations applied and caught; the issue-map check passes |
+
+The first sweep merge, 6852524, also ran green (GitHub Actions run 47490981072); the mutation harness reported 15 of 15 mutations at that revision, and the sixteenth was added with the commit that scoped the cohort-size check. The recorded state above is the one at 92a98d2.
+
+The concept figure was additionally rendered and inspected visually in a headless browser; that inspection is a human check of the layout and cannot fail automatically, so it is reported here and is not part of the automated runs above.
+
+### What changed in this run
+
+- The concept figure was a stock illustration that depicted none of this paper's pipeline, and `docs/figures/concept_figure.md` claimed both that binary assets could not be committed (the 315,887-byte PNG was tracked) and that its Mermaid was the source of "the same diagram" (it was a different, five-node pipeline). The figure is now a deterministic SVG rendered from a committed table of nodes and edges, and the false provenance statement is removed.
+- The README quoted a cohort size of 8,500 RNA-seq samples that no source in this repository supports; it now quotes the PPMI cohort size the repository can cite, and the check `sample-counts` fails if a cohort size appears that the introduction pair does not document.
+- The README captioned its status table "Table 1", which shadowed the pre-registered Table 1 in this document. The live document drops the number and the pre-registered numbering is unchanged.
+- The extended introduction stated its within-batch subtype difference as "~30 points", which no check could verify; the table gives exactly 27.5 points in both batches, and the document now says so.
+- The cohort-size check exempts the validation log and the verification record, because those are dated historical records that quote what was wrong in order to document its removal. The exemption is proved narrow: a mutation that puts an unsourced cohort size in the pre-registered sample-inventory table is still caught.
+- The repository had no automated check and no continuous integration at all. It now has eleven repository checks, a mutation harness that proves each of them can fail, and a workflow that runs them on every push.
+
+### What this record does NOT establish
+
+- **No empirical result of any kind.** No AMP-PD data was accessed, no cohort was analysed, and no classifier, kappa, AUROC, calibration or pathway number was produced.
+- **No scientific claim is verified.** The checks read this repository's own text. They cannot say whether the pre-registered protocol is the right one, whether a blood proxy can recover multimodal subtypes, or whether the proxy would reproduce progression stratification.
+- **The issue-map check is a repository check, not a scientific one.** It confirms that the issue numbers the documents cite exist. It does not evaluate whether the work those issues describe has been done.
+- **The `code-claim` check is a ratchet, not a test of the analysis.** It fails only when `src/` or `tests/` appears while the documentation still describes the analysis code as uncommitted. It runs no model.
+- **Coverage was not measured.** The checks verify named claims; they are not a statement that every sentence in the documentation is correct.
+- **The continuous-integration run confirms execution, not correctness.** Run 47491206569 shows that the checks run as documented on three Python versions and that every mutation is caught. It does not show that the documentation is right: the workflow was added by the same work that produced this record.
