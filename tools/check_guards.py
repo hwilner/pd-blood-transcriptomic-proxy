@@ -302,6 +302,28 @@ def _unsourced_cohort_size(root: Path) -> bool:
     )
 
 
+def _unsourced_cohort_size_in_results(root: Path) -> bool:
+    """Quote an unsourced cohort size in a pre-registered results table.
+
+    The validation log and the verification record are exempt from the
+    cohort-size check because they are dated historical records, so this
+    mutation proves that the exemption is narrow: the scientific tables above
+    them are still checked.
+
+    Args:
+        root: The scratch repository root.
+
+    Returns:
+        ``True`` when the mutation was applied.
+    """
+    return _replace(
+        root,
+        "docs/RESULTS.md",
+        "| PPMI | — | — | — | — | — |",
+        "| PPMI | 8,500 samples | — | — | — | — |",
+    )
+
+
 # Each entry names the check that must catch the mutation.
 MUTATIONS = (
     ("broken-relative-link", "links", _break_link),
@@ -319,6 +341,7 @@ MUTATIONS = (
     ("altered-kappa", "kappa-example", _alter_kappa),
     ("altered-enrichment-expectation", "ora-example", _alter_enrichment_expectation),
     ("unsourced-cohort-size", "sample-counts", _unsourced_cohort_size),
+    ("unsourced-cohort-size-in-results", "sample-counts", _unsourced_cohort_size_in_results),
 )
 
 
