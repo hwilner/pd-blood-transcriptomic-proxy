@@ -891,6 +891,29 @@ def _cohort_counts(text: str) -> set:
     return set(match.group(1) for match in COHORT_COUNT_PATTERN.finditer(text))
 
 
+def _current_claim_documents(root: Path) -> list:
+    """Return the documents whose cohort sizes are current claims.
+
+    The validation log and the software verification record in the results
+    document are dated historical records: they quote what was wrong in order
+    to document its removal, so they are exempt from the cohort-size check.
+    The scientific tables above them are not exempt.
+
+    Args:
+        root: The repository root.
+
+    Returns:
+        A list of ``(repository-relative path, text)`` pairs.
+    """
+    results_text = read_text(root, RESULTS_DOCUMENT)
+    current = results_text.partition("## Validation and audit record")[0]
+    return [
+        (Path("README.md"), read_text(root, Path("README.md"))),
+        (RESULTS_DOCUMENT, current),
+        (Path("docs") / "METHODS.md", read_text(root, Path("docs") / "METHODS.md")),
+    ]
+
+
 def check_sample_counts(root: Path) -> list:
     """Verify that every cohort size the repository states is a sourced one.
 
@@ -918,10 +941,7 @@ def check_sample_counts(root: Path) -> list:
             + "checked"
         ]
 
-    for relpath in (Path("README.md"), RESULTS_DOCUMENT, Path("docs") / "METHODS.md"):
-        text = read_text(root, relpath)
-        if not text:
-            continue
+    for relpath, text in _current_claim_documents(root):
         for count in sorted(_cohort_counts(text)):
             if count in sourced:
                 continue
