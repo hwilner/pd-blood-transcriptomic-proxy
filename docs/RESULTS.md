@@ -73,7 +73,7 @@
 
 ## Figures
 
-**Figure 1. Proxy-classifier design and validation strategy.** Concept schematic: AMP-PD blood RNA-seq → QC/normalization → batch correction → subtype classifier trained on Paper 1 labels → cohort-held-out validation → progression-proxy validation via Paper 2. *Status: committed at [figures/01-concept-schematic.png](figures/01-concept-schematic.png) ([source notes](figures/concept_figure.md)).*
+**Figure 1. Proxy-classifier design and validation strategy.** Concept schematic: AMP-PD blood RNA-seq → QC/normalization → batch correction → subtype classifier trained on Paper 1 labels → cohort-held-out validation → progression-proxy validation via Paper 2. *Status: committed at [figures/01-concept-schematic.svg](figures/01-concept-schematic.svg), rendered from a committed table of nodes and edges by `tools/render_concept_figure.py` ([source notes](figures/concept_figure.md)).*
 
 **Figure 2. Classifier performance.** Nested-CV benchmark (Table 3) and cohort-held-out generalization (Table 4) with confidence intervals and the pre-registered κ = 0.6 threshold marked. *Status: planned. Authorized by issue #7 (figure and table scripts) from artifacts of #20 and #21.*
 
