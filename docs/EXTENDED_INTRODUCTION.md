@@ -65,7 +65,7 @@ RNA-seq has the same "different microphones" problem as the scanners in the sist
 | 5 | Y | B | 210 |
 | 6 | Y | B | 205 |
 
-Batch Y reads about 67 higher on everything (batch means: X ≈ 132, Y ≈ 198). If you trained a classifier naively, it could "learn the subtype" by learning the batch — samples 2, 5, 6 (subtype B) happen to have higher counts mostly because two of them went through batch Y. The fix is the same arithmetic as scanner harmonization: subtract each batch's shift (here, re-center both batches on the common mean ≈ 165) so samples 1–6 become 153, 183, 158, 147, 177, 172 — and *within* each batch the A-vs-B difference (~30 points) is preserved. The subtype signal survives; the microphone's accent is gone. That is all "batch correction" / "normalization" means at heart; the production version (ComBat-style) adds shrinkage so small batches borrow strength from large ones.
+Batch Y reads about 67 higher on everything (batch means: X ≈ 132, Y ≈ 198). If you trained a classifier naively, it could "learn the subtype" by learning the batch — samples 2, 5, 6 (subtype B) happen to have higher counts mostly because two of them went through batch Y. The fix is the same arithmetic as scanner harmonization: subtract each batch's shift (here, re-center both batches on the common mean ≈ 165) so samples 1–6 become 153, 183, 158, 147, 177, 172 — and *within* each batch the A-vs-B difference (27.5 points) is preserved. The subtype signal survives; the microphone's accent is gone. That is all "batch correction" / "normalization" means at heart; the production version (ComBat-style) adds shrinkage so small batches borrow strength from large ones.
 
 ## The classifier, and the metrics that judge it — computed by hand
 

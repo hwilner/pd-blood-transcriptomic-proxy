@@ -69,8 +69,27 @@ Atomic subtasks are tracked as GitHub issues with dependency notes (5 umbrella i
 | Path | Contents |
 |---|---|
 | `docs/` | Introduction, extended introduction, methods and hygiene rules, pre-registered results skeleton, concept figure. |
+| `tools/` | Repository checks, the concept-figure renderer, and the mutation harness that proves those checks can fail. |
 | `src/` | **Planned, not yet committed:** RNA-seq QC/normalization pipeline (#6), proxy-classifier and deconvolution-adjustment utilities (#16). |
 | `tests/` | **Planned, not yet committed:** synthetic unit tests arriving with the first code (#16), runnable via `python -m pytest -q`. |
+
+## Use and validation
+
+There is no analysis code in the current tree: `src/` and `tests/` are the implementation deliverables of issues #6 and #16, so there is no synthetic test suite for model behaviour to run. What *is* executable today is the repository's own documentation tooling, which checks the claims these documents make about themselves:
+
+```bash
+python tools/check_docs_consistency.py         # links, numbering, references, figure, cohort sizes, worked examples
+python tools/render_concept_figure.py --check  # the tracked figure matches its renderer
+python tools/check_guards.py                   # proves that each of those checks can fail
+```
+
+Continuous integration runs these checks on every push to `main`; the issue-map check is separated into its own job because it calls the GitHub API. When the first code lands with issue #6 or issue #16, the expected validation command for the analysis code will be:
+
+```bash
+python -m pytest -q
+```
+
+Until then, claims about model behaviour should be treated as planned work. Real-data analyses are deferred because they need AMP-PD Tier 2 access, the Paper 1 subtype release, and the downstream compute environment.
 
 ## Keywords
 
@@ -82,3 +101,4 @@ Parkinson's disease, blood transcriptomics, RNA-seq, biomarker proxy, AMP-PD, re
 - [Extended introduction (no background assumed)](docs/EXTENDED_INTRODUCTION.md)
 - [Methods, decisions, and hygiene rules](docs/METHODS.md)
 - [Pre-registered results (captioned tables and figures)](docs/RESULTS.md)
+- [Concept figure source and image](docs/figures/concept_figure.md)
