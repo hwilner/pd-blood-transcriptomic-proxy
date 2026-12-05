@@ -4,7 +4,7 @@ This independent research repository plans and tracks a blood-derived transcript
 
 ## Series position
 
-This is **Paper 3** of the Parkinson's multimodal series (3 papers). **It builds on Paper 1** (`pd-multimodal-subtype-discovery` — subtype labels) **and Paper 2** (`pd-progression-prediction-stratification` — progression-relevant subtype validation), using AMP-PD's 8,500 RNA-seq samples to predict subtype membership from blood.
+This is **Paper 3** of the Parkinson's multimodal series (3 papers). **It builds on Paper 1** (`pd-multimodal-subtype-discovery` — subtype labels) **and Paper 2** (`pd-progression-prediction-stratification` — progression-relevant subtype validation), using AMP-PD whole-blood RNA-seq to predict subtype membership from blood. The cohort size this repository can cite is the PPMI cohort of that resource — 4,871 longitudinal samples from 1,570 participants ([7](docs/INTRODUCTION.md#references)); the inventory of the remaining cohorts is pre-registered in the results document and is still empty.
 
 ## Introduction
 
@@ -22,7 +22,7 @@ Full methods, analytical decisions with rationale (classifier selection under p 
 
 **Current status: planning and pre-registration stage.** No real RNA-seq analysis has been run; AMP-PD Tier 2 data are blocked on the data-use agreement and on the Paper 1 subtype release (issue #4). All results tables and figures are pre-registered with captions and acceptance criteria in [docs/RESULTS.md](docs/RESULTS.md), each linked to the issue(s) that authorize filling it in.
 
-**Table 1. Repository status as of 2026-11-09.**
+**Repository status as of 2026-11-09.**
 
 | Component | Status | Tracking |
 |---|---|---|
