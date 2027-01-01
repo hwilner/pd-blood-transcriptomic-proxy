@@ -1,19 +1,19 @@
 # Extended Introduction — PD Blood Transcriptomic Proxy
 
-> **Series note:** This is **Paper 3 of 3** in the Parkinson's disease (PD) multimodal subtyping series. **It builds on Paper 1** (`pd-multimodal-subtype-discovery` — harmonization, SuStaIn-style subtyping, consensus clustering, cross-cohort assignment) **and on Paper 2** (`pd-progression-prediction-stratification` — subtype-aware progression prediction and trial enrichment). Paper 3 asks whether a cheap blood test can stand in for the expensive workup that Papers 1 and 2 rely on.
+> **Companion repositories:** This work builds on `pd-multimodal-subtype-discovery` (harmonization, SuStaIn-style subtyping, consensus clustering, cross-cohort assignment) and on `pd-progression-prediction-stratification` (subtype-aware progression prediction and trial enrichment). It asks whether a cheap blood test can stand in for the expensive workup those repositories rely on.
 
 **Audience note:** This page assumes **zero background in medicine, biology, or statistics**. Every technical idea — expression data, batch correction, classification metrics, pathway enrichment — is first worked out on a tiny made-up example you can check with pencil and paper, then given intuition, then named. For the scientific version, see [INTRODUCTION.md](INTRODUCTION.md); citations like [1] refer to that file's verified reference list.
 
-**Concept figure.** Blood RNA-seq is cleaned up (QC, normalization, batch correction), a classifier learns to predict Paper 1's multimodal subtype labels from blood alone, and the proxy is accepted only if it agrees with the gold standard across cohorts *and* reproduces Paper 2's progression stratification — with pathway analysis explaining what biology the blood is seeing (standalone version: [figures/concept_figure.md](figures/concept_figure.md)):
+**Concept figure.** Blood RNA-seq is cleaned up (QC, normalization, batch correction), a classifier learns to predict the gold-standard multimodal subtype labels from blood alone, and the proxy is accepted only if it agrees with the gold standard across cohorts *and* reproduces the companion progression stratification — with pathway analysis explaining what biology the blood is seeing (standalone version: [figures/concept_figure.md](figures/concept_figure.md)):
 
 ```mermaid
 flowchart LR
     A["AMP-PD blood RNA-seq"]
     Q["QC + normalization"]
     B["Batch correction<br/>inside training folds"]
-    C["Subtype classifier<br/>trained on Paper 1 labels"]
+    C["Subtype classifier<br/>trained on gold-standard labels"]
     V{"Cohort-held-out<br/>validation<br/>κ ≥ 0.6"}
-    G["Progression-proxy<br/>validation via Paper 2"]
+    G["Progression-proxy<br/>validation vs the multimodal<br/>benchmark"]
     P["Pathway enrichment<br/>immune, lysosomal"]
     A --> Q
     Q --> B
@@ -25,15 +25,15 @@ flowchart LR
 
 ## The deployment problem
 
-Papers 1 and 2 of this series built something valuable: a way to sort Parkinson's patients into biological subtypes using many kinds of data at once — brain MRI, DaTscan (a scan that images the dopamine system), CSF (cerebrospinal fluid, collected by lumbar puncture: a needle into the lower spine), clinical exams, and genetics — and then to use those subtypes to predict who will decline quickly. There is just one problem: **almost nobody can actually get that workup.**
+Two companion repositories — `pd-multimodal-subtype-discovery` and `pd-progression-prediction-stratification` — built something valuable: a way to sort Parkinson's patients into biological subtypes using many kinds of data at once — brain MRI, DaTscan (a scan that images the dopamine system), CSF (cerebrospinal fluid, collected by lumbar puncture: a needle into the lower spine), clinical exams, and genetics — and then to use those subtypes to predict who will decline quickly. There is just one problem: **almost nobody can actually get that workup.**
 
 A DaTscan costs thousands of dollars and exists only in specialized centers. A lumbar puncture is invasive and uncomfortable. Even research-grade MRI requires infrastructure that rural clinics and most of the world do not have. A subtyping framework that only works inside elite research hospitals is a scientific success and a practical failure — it cannot reach routine care, population screening, or pragmatic clinical-trial enrollment.
 
-Now consider the alternative: a standard blood draw. It costs a few dollars, takes five minutes, and happens at nearly every medical encounter on Earth. **The question of Paper 3: can a blood test stand in for the full multimodal workup?**
+Now consider the alternative: a standard blood draw. It costs a few dollars, takes five minutes, and happens at nearly every medical encounter on Earth. **The question of this repository: can a blood test stand in for the full multimodal workup?**
 
 ```mermaid
 flowchart LR
-    subgraph Expensive workup (Paper 1)
+    subgraph Expensive workup (multimodal)
     A[MRI] --> D[Multimodal subtype]
     B[DaTscan] --> D
     C[CSF lumbar puncture] --> D
@@ -48,13 +48,13 @@ flowchart LR
 
 Your DNA is the same in every cell — a complete instruction manual of ~20,000 genes. What makes a blood cell different from a brain cell is not the manual but **which pages are being read**. When a gene is "on" (expressed), the cell makes many copies of its RNA transcript — a working photocopy of that page — and uses it to build proteins. **Transcriptomics** measures, for every gene at once, how many RNA copies are present: a 20,000-number fingerprint of which genes are currently "on."
 
-**RNA-seq** (RNA sequencing) is the technology: take a blood sample, extract the RNA, and count transcripts gene by gene. The result is a table: thousands of samples × ~20,000 genes. Paper 3 uses AMP-PD's whole-blood RNA-seq — at scale: in PPMI alone, 4,871 longitudinal blood samples from 1,570 clinically characterized people revealed more than 2,000 genes whose activity differs in PD, with a reproducible pattern of increased neutrophil-related and decreased lymphocyte-related expression, validated in an independent cohort [7]. (Neutrophils and lymphocytes are two major families of white blood cells — the immune system's infantry and special forces.)
+**RNA-seq** (RNA sequencing) is the technology: take a blood sample, extract the RNA, and count transcripts gene by gene. The result is a table: thousands of samples × ~20,000 genes. This repository uses AMP-PD's whole-blood RNA-seq — at scale: in PPMI alone, 4,871 longitudinal blood samples from 1,570 clinically characterized people revealed more than 2,000 genes whose activity differs in PD, with a reproducible pattern of increased neutrophil-related and decreased lymphocyte-related expression, validated in an independent cohort [7]. (Neutrophils and lymphocytes are two major families of white blood cells — the immune system's infantry and special forces.)
 
 Why should blood know anything about a brain disease? Because PD is not purely a brain disease. Large genetic studies repeatedly implicate **immune and lysosomal** (cellular recycling) pathways in PD risk [6]. The peripheral immune system is genuinely coupled to the disease process. Whether that coupling is strong enough to carry *subtype* information — not just "PD vs. healthy" — is the open question this paper answers.
 
 ## Batch correction, on a six-sample table
 
-RNA-seq has the same "different microphones" problem as the scanners in the sister projects: samples processed in different labs or sequencing runs come out systematically shifted. Tiny example — one gene's read count for six samples, two processing batches:
+RNA-seq has the same "different microphones" problem as the scanners in the companion multimodal work: samples processed in different labs or sequencing runs come out systematically shifted. Tiny example — one gene's read count for six samples, two processing batches:
 
 | Sample | Batch | True subtype | Raw count |
 |---|---|---|---|
@@ -69,7 +69,7 @@ Batch Y reads about 67 higher on everything (batch means: X ≈ 132, Y ≈ 198).
 
 ## The classifier, and the metrics that judge it — computed by hand
 
-Now train a model to predict Paper 1's subtype label from the (corrected) expression table. The model is the same kind of rule as always: a weighted sum of gene counts, thresholded (or a committee of such rules, for gradient-boosted trees). Judging it is where papers go wrong, so let's do it right on six **held-out** patients the training never saw. Gold-standard labels (from the full multimodal workup) vs. proxy assignments:
+Now train a model to predict the gold-standard subtype label from the (corrected) expression table. The model is the same kind of rule as always: a weighted sum of gene counts, thresholded (or a committee of such rules, for gradient-boosted trees). Judging it is where papers go wrong, so let's do it right on six **held-out** patients the training never saw. Gold-standard labels (from the full multimodal workup) vs. proxy assignments:
 
 | Patient | Gold subtype | Proxy says | Proxy confidence |
 |---|---|---|---|
@@ -82,19 +82,19 @@ Now train a model to predict Paper 1's subtype label from the (corrected) expres
 
 **Accuracy** = 4/6. But accuracy alone hides luck: if 5 of 6 patients were subtype A, always guessing "A" scores 5/6 while knowing nothing. **Cohen's kappa** fixes exactly that. Compute it: observed agreement = 4/6 ≈ 0.67. Agreement expected by chance = (gold has three A's and three B's; proxy said three A's and three B's) → (3/6)·(3/6) + (3/6)·(3/6) = 0.5. So $`\kappa = (0.67 - 0.5)/(1 - 0.5) \approx 0.33`$ — "a third of the way from luck to perfection." Kappa against the gold-standard labels is our pre-registered primary metric because it directly asks: *does the proxy put patients in the same boxes, beyond chance?*
 
-**AUROC** (on the confidence scores, per subtype) asks a ranking question instead: pair every true member with every non-member; in what fraction of pairs does the true member get the higher confidence? — the same pairwise counting used in the MDD sister paper. And **calibration** asks whether "0.9 confidence" actually means "right about 90% of the time," which matters if the proxy will ever triage real patients.
+**AUROC** (on the confidence scores, per subtype) asks a ranking question instead: pair every true member with every non-member; in what fraction of pairs does the true member get the higher confidence? — the same pairwise counting used in the companion benchmark. And **calibration** asks whether "0.9 confidence" actually means "right about 90% of the time," which matters if the proxy will ever triage real patients.
 
 ## A proxy must agree with the gold standard, not merely correlate
 
-Here is a subtlety that sinks many biomarker papers. Suppose the blood classifier's labels are statistically *associated* with the true labels — significantly above chance. Is that success? **No.** A weatherman who is right 55% of the time is correlated with reality but useless for planning your wedding. With thousands of patients, even a weak, clinically meaningless association is "statistically significant." What matters is per-patient **agreement** (kappa above), and then the downstream reality check: proxy-assigned subtypes are passed through Paper 2's trajectory framework, and they must reproduce the progression stratification — proxy "fast subtype" patients must actually decline faster. If they don't, the proxy fails no matter how pretty its p-values are. A failed proxy is still a publishable, useful answer: it would bound what blood-based stratification can ever achieve.
+Here is a subtlety that sinks many biomarker papers. Suppose the blood classifier's labels are statistically *associated* with the true labels — significantly above chance. Is that success? **No.** A weatherman who is right 55% of the time is correlated with reality but useless for planning your wedding. With thousands of patients, even a weak, clinically meaningless association is "statistically significant." What matters is per-patient **agreement** (kappa above), and then the downstream reality check: proxy-assigned subtypes are passed through the `pd-progression-prediction-stratification` trajectory framework, and they must reproduce the progression stratification — proxy "fast subtype" patients must actually decline faster. If they don't, the proxy fails no matter how pretty its p-values are. A failed proxy is still a publishable, useful answer: it would bound what blood-based stratification can ever achieve.
 
 ```mermaid
 flowchart TB
-    A[Blood RNA-seq sample] --> B[Proxy classifier<br/>trained on Paper 1 labels]
-    C[Full multimodal workup] --> D[Gold-standard subtype<br/>Paper 1 assignments]
+    A[Blood RNA-seq sample] --> B[Proxy classifier<br/>trained on gold-standard labels]
+    C[Full multimodal workup] --> D[Gold-standard subtype<br/>multimodal assignments]
     B --> E{Agreement with gold standard?<br/>primary: Cohen's kappa<br/>secondary: AUROC, calibration}
     D --> E
-    E -->|"κ ≥ pre-registered threshold"| F[Downstream test: do proxy subtypes<br/>reproduce Paper 2 progression stratification?]
+    E -->|"κ ≥ pre-registered threshold"| F[Downstream test: do proxy subtypes<br/>reproduce multimodal progression stratification?]
     F --> G[Proxy validated as<br/>screening/stratification tool]
     E -->|"κ below threshold"| H[Negative result:<br/>document the ceiling of blood signal]
 ```
@@ -105,19 +105,9 @@ Suppose the classifier works. Its decision is driven by hundreds of genes — a 
 
 That's **over-representation analysis (ORA)**. Its cousin **gene-set enrichment analysis (GSEA)** skips the cutoff: rank all genes by their association with the proxy signal, and ask whether a pathway's members bunch at the top more than chance allows — like checking whether the tall kids cluster at the front of a line sorted by height. If the proxy signal concentrates in immune and lysosomal pathways, that dovetails with PD genetics [6] and with the immune signatures already seen in PPMI blood [7], and suggests concrete hypotheses about *why* subtypes differ — the difference between reading a phone book and reading a plot summary.
 
-## Series position
-
-```mermaid
-flowchart LR
-    P1[Paper 1<br/>pd-multimodal-subtype-discovery<br/>harmonization · SuStaIn-style subtyping<br/>consensus clustering · cross-cohort assignment<br/>semi-synthetic validation: 2 subtypes,<br/>transfer ARI 0.95 / 1.0] --> P2[Paper 2<br/>pd-progression-prediction-stratification<br/>subtype trajectories · survival models<br/>trial enrichment]
-    P2 --> P3[Paper 3 — THIS REPO<br/>pd-blood-transcriptomic-proxy<br/>blood RNA-seq proxy for subtypes<br/>agreement validation · pathway analysis]
-    P1 --> P3
-    R[Real AMP-PD data:<br/>awaiting Tier 2 DUA] -.-> P3
-```
-
 ## What success looks like
 
-Paper 3 succeeds if: (1) the blood classifier assigns subtypes with chance-corrected agreement (kappa) above a threshold pre-registered *before* touching data, with calibrated confidence; (2) proxy assignments reproduce Paper 2's progression stratification on held-out cohorts; and (3) the pathway story is coherent — immune/lysosomal/mitochondrial signals consistent with PD genetics [6] and prior blood transcriptomics [7]. Success would convert a research-only subtyping framework into something a routine blood draw could deliver. Failure — a well-documented ceiling on blood signal — would be nearly as valuable, telling the field where *not* to invest. All real-data analyses await the AMP-PD Tier 2 DUA; the decisions are fixed in advance in `docs/METHODS.md`.
+This work succeeds if: (1) the blood classifier assigns subtypes with chance-corrected agreement (kappa) above a threshold pre-registered *before* touching data, with calibrated confidence; (2) proxy assignments reproduce the companion progression stratification on held-out cohorts; and (3) the pathway story is coherent — immune/lysosomal/mitochondrial signals consistent with PD genetics [6] and prior blood transcriptomics [7]. Success would convert a research-only subtyping framework into something a routine blood draw could deliver. Failure — a well-documented ceiling on blood signal — would be nearly as valuable, telling the field where *not* to invest. All real-data analyses await the AMP-PD Tier 2 DUA; the decisions are fixed in advance in `docs/METHODS.md`.
 
 ## References
 

@@ -1,4 +1,4 @@
-"""Render the Paper 3 concept figure and verify the tracked copies.
+"""Render the concept figure and verify the tracked copies.
 
 The figure has a single source of truth: the node and edge table below. This
 module derives from it both the rendered SVG and the canonical Mermaid source,
@@ -30,16 +30,16 @@ FIGURE_RELPATH = Path("docs") / "figures" / "01-concept-schematic.svg"
 
 # The figure is the rendered form of the pipeline the pre-registered Figure 1
 # caption in `docs/RESULTS.md` describes: blood RNA-seq is cleaned up,
-# batch corrected, classified against Paper 1 labels, validated on a held-out
-# cohort, and finally carried into Paper 2's progression framework, with the
-# pathway analysis branching off the classifier.
+# batch corrected, classified against gold-standard labels, validated on a
+# held-out cohort, and finally carried into the multimodal progression
+# benchmark, with the pathway analysis branching off the classifier.
 NODES = {
     "A": ("input", ("AMP-PD blood RNA-seq",)),
     "Q": ("model", ("QC + normalization",)),
     "B": ("model", ("Batch correction", "inside training folds")),
-    "C": ("model", ("Subtype classifier", "trained on Paper 1 labels")),
+    "C": ("model", ("Subtype classifier", "trained on gold-standard labels")),
     "V": ("decision", ("Cohort-held-out", "validation", "κ ≥ 0.6")),
-    "G": ("output", ("Progression-proxy", "validation via Paper 2")),
+    "G": ("output", ("Progression-proxy", "validation vs the multimodal", "benchmark")),
     "P": ("output", ("Pathway enrichment", "immune, lysosomal")),
 }
 
@@ -316,16 +316,17 @@ def render_svg() -> str:
             + ">"
         ),
         "  <title id=" + quote + "figure-title" + quote
-        + ">Paper 3 concept pipeline</title>",
+        + ">Blood-transcriptomic proxy concept pipeline</title>",
         (
             "  <desc id=" + quote + "figure-desc" + quote + ">"
             "AMP-PD blood RNA-seq is quality-controlled, normalized and "
-            "batch-corrected; a classifier trained on Paper 1 multimodal "
-            "subtype labels predicts subtype membership from blood alone; "
-            "the proxy is accepted only when it agrees with the gold "
-            "standard on a held-out cohort, and it then has to reproduce "
-            "Paper 2 progression stratification, while pathway enrichment "
-            "explains which biology the blood signal reflects.</desc>"
+            "batch-corrected; a classifier trained on gold-standard "
+            "multimodal subtype labels predicts subtype membership from "
+            "blood alone; the proxy is accepted only when it agrees with "
+            "the gold standard on a held-out cohort, and it then has to "
+            "reproduce the multimodal progression stratification, while "
+            "pathway enrichment explains which biology the blood signal "
+            "reflects.</desc>"
         ),
         "  <defs>",
         (
@@ -356,7 +357,7 @@ def render_svg() -> str:
             + " font-size=" + quote + str(TITLE_SIZE) + quote
             + " font-weight=" + quote + "bold" + quote
             + " fill=" + quote + TEXT_COLOR + quote + ">"
-            "Paper 3 concept pipeline: from blood RNA-seq to a validated "
+            "Concept pipeline: from blood RNA-seq to a validated "
             "subtype proxy</text>"
         ),
     ]

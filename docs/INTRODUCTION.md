@@ -1,22 +1,22 @@
 # Introduction — PD Blood Transcriptomic Proxy
 
-**Series note:** This is **Paper 3 of 3** in the PD multimodal subtyping series. **It builds on Paper 1** (`pd-multimodal-subtype-discovery`) *and* **Paper 2** (`pd-progression-prediction-stratification`): it asks whether a cheap blood transcriptomic signature can recover the Paper 1 multimodal subtypes and reproduce Paper 2's progression stratification without imaging or CSF.
+This repository builds on `pd-multimodal-subtype-discovery` *and* `pd-progression-prediction-stratification`: it asks whether a cheap blood transcriptomic signature can recover the gold-standard multimodal subtypes and reproduce the companion progression stratification without imaging or CSF.
 
 ## Concept figure
 
-The pipeline in one picture — blood RNA-seq is cleaned and batch-corrected, a classifier predicts Paper 1's subtype labels from blood alone, and the proxy is accepted only if it agrees with the gold standard across cohorts and reproduces Paper 2's progression stratification, with pathway analysis explaining the biology (standalone version: [figures/concept_figure.md](figures/concept_figure.md)):
+The pipeline in one picture — blood RNA-seq is cleaned and batch-corrected, a classifier predicts the gold-standard subtype labels from blood alone, and the proxy is accepted only if it agrees with the gold standard across cohorts and reproduces the companion progression stratification, with pathway analysis explaining the biology (standalone version: [figures/concept_figure.md](figures/concept_figure.md)):
 
-![Concept figure: blood RNA-seq is quality-controlled, normalized and batch-corrected; a classifier trained on Paper 1 subtype labels predicts subtype membership from blood; the proxy is accepted only if it agrees with the gold standard on a held-out cohort, and pathway enrichment explains the biology](figures/01-concept-schematic.svg)
+![Concept figure: blood RNA-seq is quality-controlled, normalized and batch-corrected; a classifier trained on gold-standard subtype labels predicts subtype membership from blood; the proxy is accepted only if it agrees with the gold standard on a held-out cohort, and pathway enrichment explains the biology](figures/01-concept-schematic.svg)
 
 *Concept figure: a blood RNA signature predicts the gold-standard multimodal subtype label, accepted only if it agrees with that gold standard on a held-out cohort. (Editable Mermaid source: [figures/concept_figure.md](figures/concept_figure.md).)*
 
 ## Background
 
-Parkinson's disease (PD) is a heterogeneous disorder in which patients with identical initial presentations can follow very different disease courses, driven by distinct patterns of nigrostriatal degeneration and alpha-synuclein pathology [1]. Papers 1 and 2 of this series established that multimodal data — clinical scales (MDS-UPDRS [2], MoCA), MRI, DaTscan dopamine transporter imaging, CSF analytes, and genomics — integrated across the AMP-PD cohorts (PPMI [3,4], PDBP, BioFIND, LCC) on the AMP-PD platform [5] can define reproducible disease subtypes, and that those subtypes stratify progression and support trial-enrichment strategies. But there is a deployment problem: MRI, DaTscan, and lumbar-puncture CSF collection are expensive, invasive, or scarce. A subtype framework that can only be applied in specialized research centers will never reach routine care, population screening, or pragmatic trial enrollment.
+Parkinson's disease (PD) is a heterogeneous disorder in which patients with identical initial presentations can follow very different disease courses, driven by distinct patterns of nigrostriatal degeneration and alpha-synuclein pathology [1]. Earlier work in `pd-multimodal-subtype-discovery` and `pd-progression-prediction-stratification` established that multimodal data — clinical scales (MDS-UPDRS [2], MoCA), MRI, DaTscan dopamine transporter imaging, CSF analytes, and genomics — integrated across the AMP-PD cohorts (PPMI [3,4], PDBP, BioFIND, LCC) on the AMP-PD platform [5] can define reproducible disease subtypes, and that those subtypes stratify progression and support trial-enrichment strategies. But there is a deployment problem: MRI, DaTscan, and lumbar-puncture CSF collection are expensive, invasive, or scarce. A subtype framework that can only be applied in specialized research centers will never reach routine care, population screening, or pragmatic trial enrollment.
 
 Blood is the obvious alternative: it is cheap, minimally invasive, and already collected in nearly every clinical encounter. The question is whether peripheral blood carries enough molecular signal to recover brain-relevant disease structure. There are reasons for optimism. Large GWAS meta-analyses have implicated immune and lysosomal pathways in PD pathogenesis [6], suggesting that peripheral immune biology is genuinely coupled to the disease, not merely an epiphenomenon. More directly, RNA sequencing of whole blood in PPMI — 4,871 longitudinal samples from 1,570 clinically phenotyped individuals — revealed over 2,000 differentially expressed genes in PD, with an early and persistent increase in neutrophil-associated expression and a concomitant decrease in lymphocyte signatures, validated in an independent PDBP cohort [7]. These results show that blood transcriptomics captures robust, replicable PD signal at scale, including signal related to progression.
 
-What has not been shown is whether blood transcriptomic signal is sufficient to recover **subtypes** — the finer-grained structure within PD — rather than merely distinguishing PD from controls. If the Paper 1 multimodal subtypes correspond to distinct underlying biology, and if that biology leaves a peripheral immune/molecular footprint, then a blood-based classifier should be able to approximate subtype membership, and proxy-assigned subtypes should reproduce the progression stratification demonstrated in Paper 2. If, conversely, subtypes are purely central-nervous-system constructs with no peripheral correlate, the classifier will fail — an equally informative result that would bound what blood-based stratification can achieve.
+What has not been shown is whether blood transcriptomic signal is sufficient to recover **subtypes** — the finer-grained structure within PD — rather than merely distinguishing PD from controls. If the multimodal subtypes correspond to distinct underlying biology, and if that biology leaves a peripheral immune/molecular footprint, then a blood-based classifier should be able to approximate subtype membership, and proxy-assigned subtypes should reproduce the progression stratification demonstrated in `pd-progression-prediction-stratification`. If, conversely, subtypes are purely central-nervous-system constructs with no peripheral correlate, the classifier will fail — an equally informative result that would bound what blood-based stratification can achieve.
 
 ## Prior work and gap
 
@@ -24,8 +24,8 @@ Blood transcriptomics in PD has focused on case–control differential expressio
 
 ## Research questions
 
-1. Can whole-blood RNA-seq classify the Paper 1 multimodal subtypes with useful accuracy (well above chance, with calibrated confidence)?
-2. Do transcriptomic proxy assignments stratify progression similarly to the full multimodal assignments and Paper 2's subtype-aware models?
+1. Can whole-blood RNA-seq classify the `pd-multimodal-subtype-discovery` multimodal subtypes with useful accuracy (well above chance, with calibrated confidence)?
+2. Do transcriptomic proxy assignments stratify progression similarly to the full multimodal assignments and the subtype-aware models of `pd-progression-prediction-stratification`?
 3. Which genes, gene modules, and pathways (e.g., immune, lysosomal, mitochondrial) drive the proxy signal, and are they consistent with PD genetics [6]?
 
 ## Data
@@ -33,15 +33,15 @@ Blood transcriptomics in PD has focused on case–control differential expressio
 | Dataset | Size | Content | Access |
 | --- | --- | --- | --- |
 | AMP-PD Tier 2 blood RNA-seq (PPMI/PDBP) | large subset of participants [7] | Whole-blood transcriptomics + clinical labels | DUA via Terra |
-| Paper 1 subtype assignments | all participants | Gold-standard multimodal subtype labels + stages | Internal (Paper 1) |
-| Paper 2 progression models/endpoints | participants with follow-up | Progression endpoints + subtype-aware models | Internal (Paper 2) |
+| `pd-multimodal-subtype-discovery` subtype assignments | all participants | Gold-standard multimodal subtype labels + stages | Internal (`pd-multimodal-subtype-discovery`) |
+| `pd-progression-prediction-stratification` progression models/endpoints | participants with follow-up | Progression endpoints + subtype-aware models | Internal (`pd-progression-prediction-stratification`) |
 | Genomics (WGS) | overlapping subset | Risk variants, polygenic risk [6] | DUA via Terra |
 
 ## Methods
 
-**Subtype classification.** We train supervised classifiers (regularized logistic regression, gradient-boosted trees) mapping RNA-seq expression profiles to Paper 1 subtype labels, with cohort-aware batch correction, strict participant-level train/test separation, and external validation across cohorts. Performance is reported with calibrated probabilities, not just accuracy.
+**Subtype classification.** We train supervised classifiers (regularized logistic regression, gradient-boosted trees) mapping RNA-seq expression profiles to gold-standard subtype labels, with cohort-aware batch correction, strict participant-level train/test separation, and external validation across cohorts. Performance is reported with calibrated probabilities, not just accuracy.
 
-**Proxy progression stratification.** Proxy-assigned subtypes are passed through the Paper 2 trajectory and prediction framework; stratification quality (trajectory separation, endpoint discrimination) is benchmarked against the gold-standard multimodal assignments.
+**Proxy progression stratification.** Proxy-assigned subtypes are passed through the `pd-progression-prediction-stratification` trajectory and prediction framework; stratification quality (trajectory separation, endpoint discrimination) is benchmarked against the gold-standard multimodal assignments.
 
 **Interpretation.** Differential expression, gene-set enrichment, and co-expression module analysis identify pathways driving the proxy; results are intersected with PD GWAS loci [6] and with the immune-cell signatures reported in PPMI blood [7].
 
@@ -54,7 +54,7 @@ Blood transcriptomics in PD has focused on case–control differential expressio
 ## Scope and boundary
 
 - Proxy development and retrospective validation only; no prospective clinical testing or regulatory claims.
-- Contingent on RNA-seq availability and overlap with Paper 1 subtype assignments; cohorts or participants lacking either are excluded.
+- Contingent on RNA-seq availability and overlap with the gold-standard subtype assignments; cohorts or participants lacking either are excluded.
 - The proxy approximates the multimodal subtype label; it is a screening/stratification tool, not a replacement for clinical diagnosis.
 - No wet-lab data generation; AMP-PD Tier 2 data under DUA only.
 

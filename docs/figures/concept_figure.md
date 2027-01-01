@@ -1,15 +1,15 @@
 # Concept figure — PD Blood Transcriptomic Proxy
 
-**Caption:** Can a blood draw replace the scanner? Whole-blood RNA-seq is quality-controlled, normalized, and batch-corrected; a classifier trained on Paper 1's gold-standard multimodal subtype labels predicts subtype membership from blood expression alone. The proxy is accepted only if it agrees with the gold standard across cohorts (pre-registered Cohen's kappa, with AUROC and calibration secondary) *and* reproduces Paper 2's progression stratification; pathway enrichment then explains which biology — immune, lysosomal, mitochondrial — the blood signal reflects.
+**Caption:** Can a blood draw replace the scanner? Whole-blood RNA-seq is quality-controlled, normalized, and batch-corrected; a classifier trained on the gold-standard multimodal subtype labels predicts subtype membership from blood expression alone. The proxy is accepted only if it agrees with the gold standard across cohorts (pre-registered Cohen's kappa, with AUROC and calibration secondary) *and* reproduces the progression stratification of `pd-progression-prediction-stratification`; pathway enrichment then explains which biology — immune, lysosomal, mitochondrial — the blood signal reflects.
 
 ```mermaid
 flowchart LR
     A["AMP-PD blood RNA-seq"]
     Q["QC + normalization"]
     B["Batch correction<br/>inside training folds"]
-    C["Subtype classifier<br/>trained on Paper 1 labels"]
+    C["Subtype classifier<br/>trained on gold-standard labels"]
     V{"Cohort-held-out<br/>validation<br/>κ ≥ 0.6"}
-    G["Progression-proxy<br/>validation via Paper 2"]
+    G["Progression-proxy<br/>validation vs the multimodal<br/>benchmark"]
     P["Pathway enrichment<br/>immune, lysosomal"]
     A --> Q
     Q --> B

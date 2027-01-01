@@ -1,25 +1,25 @@
 # Methods — PD Blood Transcriptomic Proxy
 
-> **Audience:** new contributors. This document states what is done, what is intended, which analytical decisions are made versus open, and the hygiene rules every analysis must follow. **Paper 3 builds on Paper 1** (`pd-multimodal-subtype-discovery` — subtype labels and assignment models) **and Paper 2** (`pd-progression-prediction-stratification` — progression endpoints and subtype-aware models used for downstream proxy validation).
+> **Audience:** new contributors. This document states what is done, what is intended, which analytical decisions are made versus open, and the hygiene rules every analysis must follow. **This repository builds on** `pd-multimodal-subtype-discovery` (subtype labels and assignment models) **and** `pd-progression-prediction-stratification` (progression endpoints and subtype-aware models used for downstream proxy validation).
 
 ## Done
 
 - Repository scaffolding: `docs/INTRODUCTION.md`, `docs/EXTENDED_INTRODUCTION.md`, this methods document, `docs/RESULTS.md` (pre-registered results skeleton), and the `docs/figures/` concept schematic. `src/` (RNA-seq pipeline, proxy-classifier, and deconvolution-adjustment utilities) and `tests/` (synthetic tests runnable via `python -m pytest -q`) are **planned** deliverables that arrive with the first code tasks (#6, #16); they are not yet committed.
 - Open issue backlog defining the intended work packages (see [Intended](#intended)).
-- **Inherited from Papers 1+2:** Paper 1's harmonization pipeline, SuStaIn-style EM subtyping with consensus clustering, nearest-centroid cross-cohort assignment models (validated by ARI/signature correlation), and Terra staging scripts; Paper 1's semi-synthetic end-to-end validation (2 subtypes recovered, transfer ARI 0.95/1.0); Paper 2's trajectory/survival framework, which defines the downstream validation target for the proxy.
+- **Inherited from the companion repositories:** the `pd-multimodal-subtype-discovery` harmonization pipeline, SuStaIn-style EM subtyping with consensus clustering, nearest-centroid cross-cohort assignment models (validated by ARI/signature correlation), and Terra staging scripts; its semi-synthetic end-to-end validation (2 subtypes recovered, transfer ARI 0.95/1.0); and the `pd-progression-prediction-stratification` trajectory/survival framework, which defines the downstream validation target for the proxy.
 - **Not done:** no real RNA-seq analysis. Real AMP-PD Tier 2 data (including blood RNA-seq) are **blocked on the DUA**; all decisions below are pre-registered before data arrival.
 
 ## Intended
 
 | # | Issue | Planned output |
 |---|---|---|
-| 4 | Blood RNA-seq QC and batch correction | Versioned paired dataset: QC-passed RNA-seq samples joined to Paper 1 subtype labels. (First in execution order.) |
+| 4 | Blood RNA-seq QC and batch correction | Versioned paired dataset: QC-passed RNA-seq samples joined to gold-standard subtype labels. (First in execution order.) |
 | 3 | Transcriptomic subtype classifier | Trained, calibrated proxy classifiers with leakage-safe participant-level splits and external cohort validation. |
-| 5 | Progression stratification with transcriptomic proxy | Proxy assignments passed through Paper 2's framework; stratification benchmarked against gold-standard labels. |
+| 5 | Progression stratification with transcriptomic proxy | Proxy assignments passed through the companion progression framework; stratification benchmarked against gold-standard labels. |
 | 1 | Pathway interpretation of proxy signature | Differential expression, GSEA/ORA, co-expression modules; intersection with PD GWAS loci and PPMI blood immune signatures. |
 | 2 | Results writeup and proxy release | Paper + released classifier (or documented negative result) with robustness report. |
 
-**Dependency chain:** 4 → 3 → {5, 1} → 2. Everything is gated on the Tier 2 DUA and on final Paper 1 subtype assignments; the progression benchmark additionally requires Paper 2 issue #4 (longitudinal endpoints) to be complete.
+**Dependency chain:** 4 → 3 → {5, 1} → 2. Everything is gated on the Tier 2 DUA and on the final subtype assignments from `pd-multimodal-subtype-discovery`; the progression benchmark additionally requires `pd-progression-prediction-stratification` issue #4 (longitudinal endpoints) to be complete.
 
 ## Planned decisions and rationale
 
@@ -44,7 +44,7 @@ RNA-seq measurements carry strong technical fingerprints: sequencing center, lib
 
 ### "Good enough" agreement threshold — *pre-registered*
 
-The primary endpoint is **Cohen's kappa between proxy and gold-standard subtype labels** on the held-out cohort. Pre-registered success criterion: **κ ≥ 0.6** (commonly read as "substantial" agreement) with the lower 95% confidence bound above 0.4, **and** proxy-based progression stratification that is statistically significant in the Paper 2 framework. A classifier with high AUROC but κ < 0.6 is reported as a *partial proxy*, not a validated one. This threshold is fixed now, before data access; lowering it post hoc is not permitted.
+The primary endpoint is **Cohen's kappa between proxy and gold-standard subtype labels** on the held-out cohort. Pre-registered success criterion: **κ ≥ 0.6** (commonly read as "substantial" agreement) with the lower 95% confidence bound above 0.4, **and** proxy-based progression stratification that is statistically significant in the companion progression framework. A classifier with high AUROC but κ < 0.6 is reported as a *partial proxy*, not a validated one. This threshold is fixed now, before data access; lowering it post hoc is not permitted.
 
 ### Pathway methods: GSEA vs. ORA — *decided with guardrails*
 

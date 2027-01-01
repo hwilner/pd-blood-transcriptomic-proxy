@@ -1,10 +1,10 @@
 # Results — PD Blood-Transcriptomic Proxy
 
-> **Status: pre-registered skeleton.** No real RNA-seq analysis has been run. Real AMP-PD Tier 2 data are blocked on the data-use agreement and on Paper 1 subtype release (issue #4). Every table and figure below is pre-registered here — with caption, planned contents, and the issue(s) that authorize filling it in — before any data arrive, per the pre-registration hygiene rule in [METHODS.md](METHODS.md). A negative result (e.g., κ below threshold) will be reported with the same rigor as a positive one.
+> **Status: pre-registered skeleton.** No real RNA-seq analysis has been run. Real AMP-PD Tier 2 data are blocked on the data-use agreement and on the `pd-multimodal-subtype-discovery` subtype release (issue #4). Every table and figure below is pre-registered here — with caption, planned contents, and the issue(s) that authorize filling it in — before any data arrive, per the pre-registration hygiene rule in [METHODS.md](METHODS.md). A negative result (e.g., κ below threshold) will be reported with the same rigor as a positive one.
 
 ## Tables
 
-**Table 1. Blood RNA-seq sample inventory and quality control.** Per-cohort counts of RNA-seq samples, QC pass/fail with reasons, samples successfully joined to Paper 1 multimodal subtype labels, and documented exclusions.
+**Table 1. Blood RNA-seq sample inventory and quality control.** Per-cohort counts of RNA-seq samples, QC pass/fail with reasons, samples successfully joined to gold-standard multimodal subtype labels, and documented exclusions.
 
 | Cohort | RNA-seq samples | QC-passed | QC-failed (reasons) | Joined to subtype labels | Exclusions |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@
 | PDBP | — | — | — | — | — |
 | *other AMP-PD cohorts* | — | — | — | — | — |
 
-*Status: pre-registered. Authorized by issues #6 (QC/normalization pipeline) and #15 (RNA-seq × subtype overlap table); both gated on issue #4 (Tier 2 DUA + Paper 1 subtype release).*
+*Status: pre-registered. Authorized by issues #6 (QC/normalization pipeline) and #15 (RNA-seq × subtype overlap table); both gated on issue #4 (Tier 2 DUA + companion subtype release).*
 
 **Table 2. Batch-effect diagnostics before and after correction.** Per batch variable (sequencing center, library-prep batch, cohort), the fraction of expression variance attributable to batch before and after ComBat-style correction, with the correction fit inside training folds only.
 
@@ -45,13 +45,13 @@
 
 *Status: pre-registered. Authorized by issue #21 (cohort-held-out generalization test); depends on #20. Threshold fixed pre-data in METHODS.md; lowering it post hoc is not permitted.*
 
-**Table 5. Proxy vs multimodal progression stratification — head-to-head.** Proxy-based subtype assignments passed through Paper 2's progression framework and benchmarked against gold-standard multimodal stratification on trajectory separation and survival discrimination.
+**Table 5. Proxy vs multimodal progression stratification — head-to-head.** Proxy-based subtype assignments passed through the `pd-progression-prediction-stratification` progression framework and benchmarked against gold-standard multimodal stratification on trajectory separation and survival discrimination.
 
 | Progression endpoint | Multimodal C-index | Proxy C-index | Δ C-index | Trajectory separation (multimodal vs proxy) |
 |---|---|---|---|---|
 | — | — | — | — | — |
 
-*Status: pre-registered. Authorized by issues #8 (comparison) and #17 (head-to-head table); depends on #3 and on Paper 2 progression models.*
+*Status: pre-registered. Authorized by issues #8 (comparison) and #17 (head-to-head table); depends on #3 and on `pd-progression-prediction-stratification` progression models.*
 
 **Table 6. Limits-of-proxy analysis.** Where the transcriptomic proxy underperforms multimodal stratification — by subtype, endpoint, and cohort — with the gap quantified and interpreted.
 
@@ -73,7 +73,7 @@
 
 ## Figures
 
-**Figure 1. Proxy-classifier design and validation strategy.** Concept schematic: AMP-PD blood RNA-seq → QC/normalization → batch correction → subtype classifier trained on Paper 1 labels → cohort-held-out validation → progression-proxy validation via Paper 2. *Status: committed at [figures/01-concept-schematic.svg](figures/01-concept-schematic.svg), rendered from a committed table of nodes and edges by `tools/render_concept_figure.py` ([source notes](figures/concept_figure.md)).*
+**Figure 1. Proxy-classifier design and validation strategy.** Concept schematic: AMP-PD blood RNA-seq → QC/normalization → batch correction → subtype classifier trained on gold-standard labels → cohort-held-out validation → progression-proxy validation vs the multimodal benchmark. *Status: committed at [figures/01-concept-schematic.svg](figures/01-concept-schematic.svg), rendered from a committed table of nodes and edges by `tools/render_concept_figure.py` ([source notes](figures/concept_figure.md)).*
 
 **Figure 2. Classifier performance.** Nested-CV benchmark (Table 3) and cohort-held-out generalization (Table 4) with confidence intervals and the pre-registered κ = 0.6 threshold marked. *Status: planned. Authorized by issue #7 (figure and table scripts) from artifacts of #20 and #21.*
 
@@ -88,7 +88,7 @@
 | 2026-11-09 | main @ 7b530be (pre-commit) | Docs-only commit: added this pre-registered results skeleton; restructured README to the four paper sections; corrected stale `src/`/`tests/` claims in README and METHODS.md | None to run — no code or test suite committed | **Deferred (needs code — first code arrives with #6/#16, both gated on #4)** |
 | 2026-12-05 | main @ 92a98d2 | Sweep: the concept figure is now rendered from committed code, the README's table number and its unsourced cohort size are corrected, and the repository gains its first automated checks | `python tools/check_docs_consistency.py` (11 checks), `python tools/render_concept_figure.py --check`, `python tools/check_guards.py` (16 mutations) | **Pass — see the software verification record below** |
 | 2026-12-05 | main @ 92a98d2 | The same tree, executed in a fresh clone of `origin` at 92a98d2 and in GitHub Actions run 47491206569 on Python 3.10, 3.11 and 3.12 | 11 checks, the figure check, 16 mutations, and the live issue map | **Pass — 5 jobs green** |
-| — | — | Real-data compute (QC, training, validation, pathways) | — | **Deferred (needs environment/data — AMP-PD Tier 2 DUA + Paper 1 subtype release, issue #4)** |
+| — | — | Real-data compute (QC, training, validation, pathways) | — | **Deferred (needs environment/data — AMP-PD Tier 2 DUA + companion subtype release, issue #4)** |
 
 ## Software verification record — 2026-12-05
 
